@@ -1,0 +1,19 @@
+# dependencies
+node_modules
+
+# build output
+dist
+.sim-build
+*.tsbuildinfo
+
+# vercel / env
+.vercel
+.env
+.env.*
+!.env.example
+
+# logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

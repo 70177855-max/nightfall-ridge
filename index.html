@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05070f" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Nightfall Ridge — a moonlit, physics-driven hill-climb odyssey. Chase coins, land flips, and keep the tank alive."
+    />
+    <meta name="application-name" content="Nightfall Ridge" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Nightfall Ridge" />
+    <title>Nightfall Ridge — A Moonlit Hill-Climb Odyssey</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- social previews: swap the relative og:image for your absolute URL after deploying -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nightfall Ridge" />
+    <meta property="og:title" content="Nightfall Ridge — A Moonlit Hill-Climb Odyssey" />
+    <meta
+      property="og:description"
+      content="One rusty buggy. A tank that never stops draining. A ridge that never ends. A physics-driven hill-climb game that runs entirely in your browser."
+    />
+    <meta property="og:image" content="./og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nightfall Ridge — moonlit hill-climb game key art" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nightfall Ridge — A Moonlit Hill-Climb Odyssey" />
+    <meta
+      name="twitter:description"
+      content="One rusty buggy. A tank that never stops draining. A ridge that never ends. A physics-driven hill-climb game that runs entirely in your browser."
+    />
+    <meta name="twitter:image" content="./og.jpg" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="Nightfall Ridge gameplay"></canvas>
+
+      <!-- ───────────── HUD ───────────── -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="hud-card hud-fuel" id="fuelCard">
+            <div class="hud-label">FUEL</div>
+            <div class="fuel-bar">
+              <div class="fuel-fill" id="fuelFill"></div>
+              <div class="fuel-ticks"></div>
+            </div>
+            <div class="fuel-num" id="fuelNum">100</div>
+          </div>
+
+          <div class="hud-center">
+            <div class="hud-dist"><span id="distNum">0</span><small>m</small></div>
+            <div class="hud-best">BEST <span id="bestNum">0</span> m</div>
+          </div>
+
+          <div class="hud-card hud-coins">
+            <span class="coin-icon"></span>
+            <div class="coin-stack">
+              <div class="coin-run" id="coinRun">0</div>
+              <div class="coin-wallet">WALLET <span id="walletNum">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="hud-card hud-speed">
+            <div class="speed-ring"><span id="speedNum">0</span></div>
+            <div class="speed-unit">KM/H</div>
+          </div>
+
+          <div class="hud-hint">
+            <kbd>→</kbd> gas &nbsp;·&nbsp; <kbd>←</kbd> brake / reverse &nbsp;·&nbsp; in the air: gas leans back, brake leans forward
+          </div>
+
+          <div class="hud-actions">
+            <button class="icon-btn" id="btnMuteHud" aria-label="Mute sound" title="Sound">♪</button>
+            <button class="icon-btn" id="btnPause" aria-label="Pause" title="Pause (Esc)">❚❚</button>
+          </div>
+        </div>
+
+        <div id="fuelWarn" class="warn-pill fuel-warn hidden">LOW FUEL</div>
+        <div id="coastWarn" class="warn-pill coast-warn hidden">OUT OF FUEL · COASTING FOR A CAN</div>
+        <div id="stunts" aria-live="polite"></div>
+      </div>
+
+      <!-- ───────────── Touch pedals ───────────── -->
+      <div id="touch" class="touch hidden">
+        <button id="touchBrake" class="pedal pedal-brake" aria-label="Brake and reverse">
+          <span>◀</span><small>BRAKE</small>
+        </button>
+        <button id="touchGas" class="pedal pedal-gas" aria-label="Accelerate">
+          <span>▶</span><small>GAS</small>
+        </button>
+      </div>
+
+      <!-- ───────────── Menu ───────────── -->
+      <section id="menu" class="screen">
+        <div class="menu-panel">
+          <div class="eyebrow">A MOONLIT HILL-CLIMB ODYSSEY</div>
+          <h1 class="title">Nightfall<br /><span>Ridge</span></h1>
+          <p class="lede">
+            One rusty buggy. A tank that never stops draining. A ridge that never ends. Chase the
+            moon, hoard the coins, and keep your helmet off the dirt.
+          </p>
+          <div class="menu-actions">
+            <button id="btnStart" class="btn btn-primary">
+              Start the Climb <span class="arrow">→</span>
+            </button>
+            <button id="btnGarageMenu" class="btn btn-ghost">Garage</button>
+            <button id="btnMuteMenu" class="btn btn-ghost btn-square" aria-label="Mute sound">♪</button>
+          </div>
+          <div class="menu-meta">
+            <div class="meta-item"><span>BEST RUN</span><strong id="menuBest">0 m</strong></div>
+            <div class="meta-item"><span>WALLET</span><strong id="menuWallet" class="gold">0</strong></div>
+            <div class="meta-item"><span>RUNS</span><strong id="menuRuns">0</strong></div>
+          </div>
+          <div class="controls-hint">
+            <div><kbd>→</kbd> / <kbd>D</kbd> gas</div>
+            <div><kbd>←</kbd> / <kbd>A</kbd> brake &amp; reverse</div>
+            <div>Mid-air: gas flips back, brake flips forward</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── Pause ───────────── -->
+      <div id="pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <div class="panel panel-small">
+          <div class="eyebrow">TAKE A BREATH</div>
+          <h2 id="pauseTitle" class="panel-title">Paused</h2>
+          <div class="panel-actions">
+            <button id="btnResume" class="btn btn-primary">Resume</button>
+            <button id="btnRestartPause" class="btn btn-ghost">Restart Run</button>
+            <button id="btnGaragePause" class="btn btn-ghost">Garage</button>
+            <button id="btnMenuPause" class="btn btn-ghost">Quit to Menu</button>
+          </div>
+          <div class="controls-hint center"><kbd>Esc</kbd> resume &nbsp;·&nbsp; <kbd>R</kbd> restart</div>
+        </div>
+      </div>
+
+      <!-- ───────────── Garage ───────────── -->
+      <div id="garage" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+        <div class="panel panel-garage">
+          <div class="garage-head">
+            <div>
+              <div class="eyebrow">THE WORKSHOP</div>
+              <h2 id="garageTitle" class="panel-title">Garage</h2>
+            </div>
+            <div class="garage-wallet">
+              <span class="coin-icon small"></span>
+              <strong id="garageWallet">0</strong>
+              <span>coins</span>
+            </div>
+          </div>
+          <div id="upgradeList" class="upgrade-grid"></div>
+          <div class="garage-foot">
+            <p class="garage-note">
+              Upgrades apply instantly — even mid-run. Early levels give the biggest gains for
+              your coins.
+            </p>
+            <button id="btnGarageClose" class="btn btn-primary">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───────────── Run over ───────────── -->
+      <div id="end" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+        <div class="panel panel-end">
+          <div class="eyebrow" id="endEyebrow">RUN OVER</div>
+          <h2 id="endTitle" class="panel-title end-title">Wipeout</h2>
+          <p id="endSub" class="end-sub"></p>
+          <div class="end-stats">
+            <div class="stat stat-main">
+              <span>DISTANCE</span>
+              <strong id="endDist">0 m</strong>
+              <em id="endBest"></em>
+            </div>
+            <div class="stat"><span>COINS EARNED</span><strong id="endCoins" class="gold">+0</strong></div>
+            <div class="stat"><span>TOP SPEED</span><strong id="endSpeed">0 km/h</strong></div>
+            <div class="stat"><span>BEST AIR</span><strong id="endAir">0.00 s</strong></div>
+            <div class="stat"><span>FLIPS LANDED</span><strong id="endFlips">0</strong></div>
+          </div>
+          <div class="panel-actions end-actions">
+            <button id="btnAgain" class="btn btn-primary">Ride Again <span class="arrow">→</span></button>
+            <button id="btnGarageEnd" class="btn btn-ghost">Garage</button>
+            <button id="btnMenuEnd" class="btn btn-ghost">Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
