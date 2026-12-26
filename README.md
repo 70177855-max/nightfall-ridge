@@ -6,6 +6,8 @@ Built with **Vite + TypeScript + Canvas 2D** — no game engine, no art assets, 
 
 ![Nightfall Ridge](https://img.shields.io/badge/build-vite%208-ffb347) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6)
 
+> **System architecture:** for the full engineering breakdown — pipeline diagrams, module dependency graph, state machine, physics tick, WebAudio graph and delivery pipeline — see [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+
 ---
 
 ## Quick start
