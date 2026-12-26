@@ -151,7 +151,7 @@ Or from the CLI: `npx vercel` (preview) / `npx vercel --prod`. No environment va
 
 ### Before you share
 
-- `public/og.jpg` (1200×630) is the social preview. Open Graph prefers an absolute URL, so after your first deploy replace the two relative `./og.jpg` values in `index.html` (and optionally add your live URL as `og:url`) with `https://your-domain/og.jpg`.
+- The site is live at <https://nightfall-ridge.vercel.app/>. `public/og.jpg` (1200×630) is wired into `index.html` as an absolute URL (`og:image`, `og:url`, `twitter:image`); if you attach a custom domain, update those three tags.
 - Everything else — fonts, icons, manifest-free install metadata — is bundled; the page makes **zero third-party requests**.
 
 ---
